@@ -3,8 +3,7 @@ numpy
 scikit-learn
 matplotlib
 seaborn
-mysql-connector-python
-SQLAlchemy
+snowflake-connector-python
 python-dotenv
 streamlit
 plotly
