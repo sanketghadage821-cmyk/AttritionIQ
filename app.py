@@ -4,7 +4,7 @@ import pandas as pd
 import pickle
 import plotly.express as px
 from dotenv import load_dotenv
-import mysql.connector
+import snowflake.connector
 
 load_dotenv()
 st.set_page_config(page_title="HR Attrition Analytics", layout="wide", page_icon="🏢")
@@ -35,31 +35,18 @@ model = saved["model"]
 encoders = saved["encoders"]
 columns = saved["columns"]
 
-def get_db_config():
-    """Reads MySQL credentials from Streamlit Secrets (Cloud) or .env (Local)."""
-    if "mysql" in st.secrets:
-        return {
-            "host": st.secrets["mysql"]["host"],
-            "port": int(st.secrets["mysql"].get("port", 3306)),
-            "user": st.secrets["mysql"]["user"],
-            "password": st.secrets["mysql"]["password"],
-            "database": st.secrets["mysql"]["database"],
-        }
-    return {
-        "host": os.getenv("MYSQL_HOST", "localhost"),
-        "port": int(os.getenv("MYSQL_PORT", 3306)),
-        "user": os.getenv("MYSQL_USER"),
-        "password": os.getenv("MYSQL_PASSWORD"),
-        "database": os.getenv("MYSQL_DATABASE"),
-    }
-
 @st.cache_data(ttl=600)
 def load_data():
-    conn = mysql.connector.connect(**get_db_config())
+    conn = snowflake.connector.connect(
+        user=os.getenv("SNOWFLAKE_USER"),
+        password=os.getenv("SNOWFLAKE_PASSWORD"),
+        account=os.getenv("SNOWFLAKE_ACCOUNT"),
+        warehouse=os.getenv("SNOWFLAKE_WAREHOUSE"),
+        database=os.getenv("SNOWFLAKE_DATABASE"),
+        schema=os.getenv("SNOWFLAKE_SCHEMA"),
+    )
     df = pd.read_sql("SELECT * FROM hr_attrition_final;", conn)
     conn.close()
-    # Ensure column names stay uppercase to match the rest of the dashboard
-    df.columns = df.columns.str.upper()
     return df
 
 df = load_data()
